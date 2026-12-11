@@ -11,6 +11,7 @@ use Magento\Catalog\Block\Product\Context;
 use Magefan\AutoRelatedProduct\Api\ConfigInterface as Config;
 use Magento\Catalog\Block\Product\AbstractProduct;
 use Magefan\AutoRelatedProduct\Model\RuleManager;
+use Magefan\AutoRelatedProduct\Model\CartContextProvider;
 use Magento\Framework\DataObject\IdentityInterface;
 use Magento\Catalog\Model\Product;
 use Magefan\Community\Api\HyvaThemeDetectionInterface;
@@ -47,17 +48,34 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
      */
     protected $hyvaThemeDetection;
 
+    /**
+     * @var CartContextProvider
+     */
+    protected $cartContextProvider;
+
+    /**
+     * @param Context $context
+     * @param Config $config
+     * @param RuleManager $ruleManager
+     * @param array $data
+     * @param HyvaThemeDetectionInterface|null $hyvaThemeDetection
+     * @param CartContextProvider|null $cartContextProvider
+     */
     public function __construct(
         Context $context,
         Config $config,
         RuleManager $ruleManager,
         array $data = [],
-        ?HyvaThemeDetectionInterface $hyvaThemeDetection = null
+        ?HyvaThemeDetectionInterface $hyvaThemeDetection = null,
+        ?CartContextProvider $cartContextProvider = null
     ) {
         $this->config = $config;
         $this->ruleManager = $ruleManager;
         $this->hyvaThemeDetection = $hyvaThemeDetection ?: \Magento\Framework\App\ObjectManager::getInstance()->get(
             HyvaThemeDetectionInterface::class
+        );
+        $this->cartContextProvider = $cartContextProvider ?: \Magento\Framework\App\ObjectManager::getInstance()->get(
+            CartContextProvider::class
         );
         parent::__construct($context, $data);
     }
@@ -227,18 +245,37 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
          * @see https://github.com/magento/magento2/issues/5897
          */
         if ($this->_itemCollection === null) {
-            $this->_itemCollection =
-                $this->ruleManager->getReletedProductsColletion(
-                    $this->getRule(),
-                    [
-                        'current_category' => $this->getCategory(),
-                        'current_product' => $this->getProduct(),
-                        'skip_ids' => $this->getSkipItems()
-                    ]
-                );
+            $params = [
+                'current_category' => $this->getCategory(),
+                'current_product' => $this->getProduct(),
+                'skip_ids' => $this->getSkipItems()
+            ];
+
+            if (!$params['current_product'] && $this->isCartContext()) {
+                /* Do not suggest products that are already in the cart */
+                $params['skip_ids'] = array_merge($params['skip_ids'], $this->cartContextProvider->getProductIds());
+            }
+
+            $this->_itemCollection = $this->ruleManager->getReletedProductsColletion($this->getRule(), $params);
         }
 
         return $this->_itemCollection;
+    }
+
+    /**
+     * Check if the block is rendered for the shopping cart (cart block position or cart page)
+     *
+     * @return bool
+     */
+    protected function isCartContext(): bool
+    {
+        $rule = $this->getRule();
+
+        if ($rule && 0 === strpos((string)$rule->getBlockPosition(), 'cart_')) {
+            return true;
+        }
+
+        return 'checkout_cart_index' === $this->getRequest()->getFullActionName();
     }
 
     /**

@@ -89,6 +89,14 @@ class RuleManager
     ];
 
     /**
+     * Active rules loaded during the request, grouped by the rule collection SQL
+     * (the SQL contains all filters: store, customer group, dates, etc.)
+     *
+     * @var array
+     */
+    private $activeRules = [];
+
+    /**
      * @param ProductCollectionFactory $productCollectionFactory
      * @param CatalogConfig $catalogConfig
      * @param Visibility $catalogProductVisibility
@@ -267,22 +275,44 @@ class RuleManager
      */
     public function getRuleForPosition($blockPosition = '')
     {
-        $rule = false;
-        $storeId = $this->storeManager->getStore()->getId();
+        /* Position can be passed as a list of positions (same as collection "IN" filter) */
+        $positions = array_map('strval', is_array($blockPosition) ? array_values($blockPosition) : [$blockPosition]);
 
-        $rules = $this->ruleCollectionFactory->create()
-            ->addActiveFilter()
-            ->addPositionFilter($blockPosition)
-            ->addStoreFilter($storeId)
-            ->setOrder('priority', 'ASC');
+        foreach ($this->getActiveRules() as $item) {
+            if (!in_array((string)$item->getBlockPosition(), $positions, true)) {
+                continue;
+            }
 
-        foreach ($rules as $item) {
             if (!$this->ruleValidator->isRestricted($item)) {
-                $rule = $item;
-                break;
+                return $item;
             }
         }
 
-        return $rule;
+        return false;
+    }
+
+    /**
+     * Get active rules for the current store, sorted by priority.
+     * Rules are loaded with one query per request instead of one query per block position.
+     *
+     * @return array
+     */
+    private function getActiveRules(): array
+    {
+        $rules = $this->ruleCollectionFactory->create()
+            ->addActiveFilter()
+            ->addStoreFilter($this->storeManager->getStore()->getId())
+            ->setOrder('priority', 'ASC')
+            ->setOrder('id', 'ASC');
+
+        /* Render filters (store, customer group, etc. are added as deferred filters) so they are part of the key */
+        $rules->getSelectCountSql();
+        $key = (string)$rules->getSelect();
+
+        if (!isset($this->activeRules[$key])) {
+            $this->activeRules[$key] = array_values($rules->getItems());
+        }
+
+        return $this->activeRules[$key];
     }
 }

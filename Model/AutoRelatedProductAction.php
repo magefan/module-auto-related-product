@@ -153,17 +153,20 @@ class AutoRelatedProductAction
             $ruleCollection->addFieldToFilter('id', ['in' => $ruleIds]);
         }
 
-        if ($ruleCollection) {
-            $oldProductToRuleCollection = $this->connection->fetchAll($this->connection->select()->from($tableNameArpIndex));
+        /* Load current index data only for the rules that are reindexed */
+        $oldIndexSelect = $this->connection->select()
+            ->from($tableNameArpIndex)
+            ->where('rule_id IN (?)', $ruleCollection->getAllIds() ?: [0]);
 
-            foreach ($oldProductToRuleCollection as $value) {
-                $relatedIds = explode(',', $value['related_ids']);
+        foreach ($this->connection->fetchAll($oldIndexSelect) as $value) {
+            $relatedIds = explode(',', (string)$value['related_ids']);
 
-                foreach ($relatedIds as $productId) {
-                    $oldProductToRuleData[$value['rule_id'] . '_' . $productId] = $productId;
-                }
+            foreach ($relatedIds as $productId) {
+                $oldProductToRuleData[$value['rule_id'] . '_' . $productId] = $productId;
             }
         }
+
+        $rulesWithoutConditionsIds = [];
 
         foreach ($ruleCollection as $item) {
             if ($conditionsSerialized = $item->getData('conditions_serialized')) {
@@ -196,7 +199,17 @@ class AutoRelatedProductAction
                         'related_ids'
                     ]
                 );
+            } else {
+                $rulesWithoutConditionsIds[] = (int)$item->getId();
             }
+        }
+
+        /*
+         * Remove index data of active rules that have no "Products To Display" conditions anymore,
+         * otherwise such rules keep displaying the previously indexed products
+         */
+        if ($rulesWithoutConditionsIds) {
+            $connection->delete($tableNameArpIndex, ['rule_id IN (?)' => $rulesWithoutConditionsIds]);
         }
 
         foreach ($oldProductToRuleData as $productId) {

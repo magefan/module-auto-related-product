@@ -43,6 +43,11 @@ class RuleManager
      */
     protected $stockFilter;
 
+    /**
+     * @var \Magento\CatalogInventory\Api\StockConfigurationInterface
+     */
+    protected $stockConfiguration;
+
 
     /**
      * @var EventManagerInterface
@@ -89,6 +94,14 @@ class RuleManager
     ];
 
     /**
+     * Active rules loaded during the request, grouped by the rule collection SQL
+     * (the SQL contains all filters: store, customer group, dates, etc.)
+     *
+     * @var array
+     */
+    private $activeRules = [];
+
+    /**
      * @param ProductCollectionFactory $productCollectionFactory
      * @param CatalogConfig $catalogConfig
      * @param Visibility $catalogProductVisibility
@@ -111,7 +124,8 @@ class RuleManager
         StoreManagerInterface $storeManager,
         ActionValidator $ruleValidator,
         RuleCollectionFactory $ruleCollectionFactory,
-        ?\Magefan\Community\Api\GetCategoryByProductInterface $getCategoryByProduct = null
+        ?\Magefan\Community\Api\GetCategoryByProductInterface $getCategoryByProduct = null,
+        ?\Magento\CatalogInventory\Api\StockConfigurationInterface $stockConfiguration = null
     ) {
         $this->productCollectionFactory = $productCollectionFactory;
         $this->catalogConfig = $catalogConfig;
@@ -124,6 +138,8 @@ class RuleManager
         $this->ruleCollectionFactory = $ruleCollectionFactory;
         $this->getCategoryByProduct = $getCategoryByProduct ?:\Magento\Framework\App\ObjectManager::getInstance()
             ->get(\Magefan\Community\Api\GetCategoryByProductInterface::class);
+        $this->stockConfiguration = $stockConfiguration ?: \Magento\Framework\App\ObjectManager::getInstance()
+            ->get(\Magento\CatalogInventory\Api\StockConfigurationInterface::class);
     }
 
     /**
@@ -155,6 +171,8 @@ class RuleManager
         if ($currentPage) {
             $this->_itemCollection->setCurPage((int)$currentPage);
         }
+
+        $this->addProductData($rule);
 
         if (!$rule->getData('display_out_of_stock')) {
             $this->addOutOfStockFilter($rule);
@@ -199,7 +217,9 @@ class RuleManager
             'rule' => $rule,
             'collection' => $this->_itemCollection,
             'product' => $currentProduct,
-            'category' => $currentCategory
+            'category' => $currentCategory,
+            /* Products used as a context when there is no current product, e.g. products in the shopping cart */
+            'context_products' => $params['context_products'] ?? []
         ]);
 
         $this->_itemCollection->load();
@@ -216,12 +236,26 @@ class RuleManager
      */
     protected function addOutOfStockFilter(RuleInterface $rule): void
     {
-        $this->_itemCollection->addMinimalPrice()
-            ->addFinalPrice()
-            ->addTaxPercents()
-            ->addUrlRewrite();
-
         $this->stockFilter->addInStockFilterToCollection($this->_itemCollection);
+    }
+
+    /**
+     * Add price, tax and URL data to the collection, also when out of stock products are displayed
+     *
+     * @param RuleInterface $rule
+     * @return void
+     */
+    protected function addProductData(RuleInterface $rule): void
+    {
+        $this->_itemCollection->addTaxPercents()->addUrlRewrite();
+
+        /*
+         * Price index joins with INNER JOIN. Out of stock products are in the price index
+         * only if "Display Out of Stock Products" is enabled, so do not lose them when the rule displays them.
+         */
+        if (!$rule->getData('display_out_of_stock') || $this->stockConfiguration->isShowOutOfStock()) {
+            $this->_itemCollection->addMinimalPrice()->addFinalPrice();
+        }
     }
 
     /**
@@ -265,22 +299,44 @@ class RuleManager
      */
     public function getRuleForPosition($blockPosition = '')
     {
-        $rule = false;
-        $storeId = $this->storeManager->getStore()->getId();
+        /* Position can be passed as a list of positions (same as collection "IN" filter) */
+        $positions = array_map('strval', is_array($blockPosition) ? array_values($blockPosition) : [$blockPosition]);
 
-        $rules = $this->ruleCollectionFactory->create()
-            ->addActiveFilter()
-            ->addPositionFilter($blockPosition)
-            ->addStoreFilter($storeId)
-            ->setOrder('priority', 'ASC');
+        foreach ($this->getActiveRules() as $item) {
+            if (!in_array((string)$item->getBlockPosition(), $positions, true)) {
+                continue;
+            }
 
-        foreach ($rules as $item) {
             if (!$this->ruleValidator->isRestricted($item)) {
-                $rule = $item;
-                break;
+                return $item;
             }
         }
 
-        return $rule;
+        return false;
+    }
+
+    /**
+     * Get active rules for the current store, sorted by priority.
+     * Rules are loaded with one query per request instead of one query per block position.
+     *
+     * @return array
+     */
+    private function getActiveRules(): array
+    {
+        $rules = $this->ruleCollectionFactory->create()
+            ->addActiveFilter()
+            ->addStoreFilter($this->storeManager->getStore()->getId())
+            ->setOrder('priority', 'ASC')
+            ->setOrder('id', 'ASC');
+
+        /* Render filters (store, customer group, etc. are added as deferred filters) so they are part of the key */
+        $rules->getSelectCountSql();
+        $key = (string)$rules->getSelect();
+
+        if (!isset($this->activeRules[$key])) {
+            $this->activeRules[$key] = array_values($rules->getItems());
+        }
+
+        return $this->activeRules[$key];
     }
 }

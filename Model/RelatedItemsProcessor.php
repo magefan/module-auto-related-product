@@ -25,6 +25,13 @@ class RelatedItemsProcessor implements RelatedItemsProcessorInterface
     protected $ruleManager;
 
     /**
+     * Processed results per block and position, as native blocks call getItems() several times per page
+     *
+     * @var array
+     */
+    private $processed = [];
+
+    /**
      * @param Config $config
      * @param \Magefan\AutoRelatedProduct\Model\RuleManager $ruleManager
      */
@@ -45,6 +52,46 @@ class RelatedItemsProcessor implements RelatedItemsProcessorInterface
      * @throws \Magento\Framework\Exception\NoSuchEntityException
      */
     public function execute(AbstractBlock $subject, $result, $blockPosition)
+    {
+        $key = spl_object_hash($subject) . '_' . $blockPosition;
+        $inputCount = $this->getCount($result);
+
+        if (isset($this->processed[$key])
+            && ($this->processed[$key]['output'] === $result || $this->processed[$key]['input_count'] === $inputCount)
+        ) {
+            return $this->processed[$key]['output'];
+        }
+
+        $output = $this->process($subject, $result, $blockPosition);
+
+        $this->processed[$key] = [
+            'input_count' => $inputCount,
+            'output' => $output
+        ];
+
+        return $output;
+    }
+
+    /**
+     * Count items of an array or a collection
+     *
+     * @param mixed $items
+     * @return int
+     */
+    private function getCount($items): int
+    {
+        return (is_array($items) || $items instanceof \Countable) ? count($items) : 0;
+    }
+
+    /**
+     * Add or replace items of the native block with the rule products
+     *
+     * @param AbstractBlock $subject
+     * @param mixed $result
+     * @param string $blockPosition
+     * @return mixed
+     */
+    private function process(AbstractBlock $subject, $result, $blockPosition)
     {
         if (!$this->config->isEnabled() || !$rule = $this->ruleManager->getRuleForPosition($blockPosition)) {
             return $result;

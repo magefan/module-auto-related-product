@@ -43,6 +43,11 @@ class RuleManager
      */
     protected $stockFilter;
 
+    /**
+     * @var \Magento\CatalogInventory\Api\StockConfigurationInterface
+     */
+    protected $stockConfiguration;
+
 
     /**
      * @var EventManagerInterface
@@ -119,7 +124,8 @@ class RuleManager
         StoreManagerInterface $storeManager,
         ActionValidator $ruleValidator,
         RuleCollectionFactory $ruleCollectionFactory,
-        ?\Magefan\Community\Api\GetCategoryByProductInterface $getCategoryByProduct = null
+        ?\Magefan\Community\Api\GetCategoryByProductInterface $getCategoryByProduct = null,
+        ?\Magento\CatalogInventory\Api\StockConfigurationInterface $stockConfiguration = null
     ) {
         $this->productCollectionFactory = $productCollectionFactory;
         $this->catalogConfig = $catalogConfig;
@@ -132,6 +138,8 @@ class RuleManager
         $this->ruleCollectionFactory = $ruleCollectionFactory;
         $this->getCategoryByProduct = $getCategoryByProduct ?:\Magento\Framework\App\ObjectManager::getInstance()
             ->get(\Magefan\Community\Api\GetCategoryByProductInterface::class);
+        $this->stockConfiguration = $stockConfiguration ?: \Magento\Framework\App\ObjectManager::getInstance()
+            ->get(\Magento\CatalogInventory\Api\StockConfigurationInterface::class);
     }
 
     /**
@@ -163,6 +171,8 @@ class RuleManager
         if ($currentPage) {
             $this->_itemCollection->setCurPage((int)$currentPage);
         }
+
+        $this->addProductData($rule);
 
         if (!$rule->getData('display_out_of_stock')) {
             $this->addOutOfStockFilter($rule);
@@ -226,12 +236,26 @@ class RuleManager
      */
     protected function addOutOfStockFilter(RuleInterface $rule): void
     {
-        $this->_itemCollection->addMinimalPrice()
-            ->addFinalPrice()
-            ->addTaxPercents()
-            ->addUrlRewrite();
-
         $this->stockFilter->addInStockFilterToCollection($this->_itemCollection);
+    }
+
+    /**
+     * Add price, tax and URL data to the collection, also when out of stock products are displayed
+     *
+     * @param RuleInterface $rule
+     * @return void
+     */
+    protected function addProductData(RuleInterface $rule): void
+    {
+        $this->_itemCollection->addTaxPercents()->addUrlRewrite();
+
+        /*
+         * Price index joins with INNER JOIN. Out of stock products are in the price index
+         * only if "Display Out of Stock Products" is enabled, so do not lose them when the rule displays them.
+         */
+        if (!$rule->getData('display_out_of_stock') || $this->stockConfiguration->isShowOutOfStock()) {
+            $this->_itemCollection->addMinimalPrice()->addFinalPrice();
+        }
     }
 
     /**

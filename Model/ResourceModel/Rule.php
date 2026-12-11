@@ -234,10 +234,10 @@ class Rule extends AbstractDb implements RelatedResourceModelInterface
             $catalogRule->beforeSave();
 
             if ($catalogRule->getConditionsSerialized() != $object->getConditionsSerialized()) {
-                $appyRulesLink = $this->url->getUrl('*/*/apply');
+                $rulesGridLink = $this->url->getUrl('*/*/index');
 
                 $this->messageManager->addNotice(
-                    __('You have modified conditions for "Products To Display", to apply new conditions <a href="%1" >click here</a>', $appyRulesLink)
+                    __('You have modified conditions for "Products To Display", to apply new conditions click "Apply Rules" in the <a href="%1" >rules grid</a>', $rulesGridLink)
                 );
             }
 

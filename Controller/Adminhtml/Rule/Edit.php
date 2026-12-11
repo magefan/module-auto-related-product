@@ -8,11 +8,12 @@ declare(strict_types=1);
 namespace Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
 
 use Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
+use Magento\Framework\App\Action\HttpGetActionInterface;
 
 /**
  * Class Edit
  */
-class Edit extends Rule
+class Edit extends Rule implements HttpGetActionInterface
 {
 
 }

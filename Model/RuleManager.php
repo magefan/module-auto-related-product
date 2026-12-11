@@ -199,7 +199,9 @@ class RuleManager
             'rule' => $rule,
             'collection' => $this->_itemCollection,
             'product' => $currentProduct,
-            'category' => $currentCategory
+            'category' => $currentCategory,
+            /* Products used as a context when there is no current product, e.g. products in the shopping cart */
+            'context_products' => $params['context_products'] ?? []
         ]);
 
         $this->_itemCollection->load();

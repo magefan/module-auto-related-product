@@ -252,7 +252,8 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
             ];
 
             if (!$params['current_product'] && $this->isCartContext()) {
-                /* Do not suggest products that are already in the cart */
+                /* Use cart products as a context and do not suggest products that are already in the cart */
+                $params['context_products'] = $this->cartContextProvider->getProducts();
                 $params['skip_ids'] = array_merge($params['skip_ids'], $this->cartContextProvider->getProductIds());
             }
 

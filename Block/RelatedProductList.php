@@ -393,12 +393,14 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
     {
         $rule = $this->getData('rule');
 
-        $ruleId = ($rule && $rule->getId()) ? $rule->getId() : $this->getData('rule_id');
+        $ruleId = (int)(($rule && $rule->getId()) ? $rule->getId() : $this->getData('rule_id'));
 
-        if ($ruleId) {
-            $rule = $this->ruleManager->getRuleById((int)$ruleId);
+        /* Load and validate the rule once per block, not on every call */
+        if ($ruleId && $this->getData('validated_rule_id') !== $ruleId) {
+            $rule = $this->ruleManager->getRuleById($ruleId);
 
             $this->setData('rule', $rule);
+            $this->setData('validated_rule_id', $ruleId);
         }
 
         return $this->getData('rule');

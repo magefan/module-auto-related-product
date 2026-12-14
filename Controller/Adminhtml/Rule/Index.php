@@ -9,11 +9,12 @@ declare(strict_types=1);
 namespace Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
 
 use Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
+use Magento\Framework\App\Action\HttpGetActionInterface;
 
 /**
  * Class Index
  */
-class Index extends Rule
+class Index extends Rule implements HttpGetActionInterface
 {
 
 }

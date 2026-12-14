@@ -61,6 +61,7 @@ class Actions extends Column
                     $item[$name]['delete'] = [
                         'href' => $this->urlBuilder->getUrl(self::URL_PATH_DELETE, ['id' => $item['id']]),
                         'label' => __('Delete'),
+                        'post' => true,
                         'confirm' => [          
                             'title' => __('Delete %1', $item['name']),
                             'message' => __('Are you sure you wan\'t to delete a %1 record?', $item['name'])

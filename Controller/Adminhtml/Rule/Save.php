@@ -8,11 +8,12 @@ declare(strict_types=1);
 namespace Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
 
 use Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 
 /**
  * Class Save
  */
-class Save extends Rule
+class Save extends Rule implements HttpPostActionInterface
 {
 
 }

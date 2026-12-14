@@ -13,12 +13,7 @@
         </item>
         <item name="spinner" xsi:type="string">autorp_listing_columns</item>
         <item name="buttons" xsi:type="array">
-            <item name="reinder" xsi:type="array">
-                <item name="name" xsi:type="string">add</item>
-                <item name="label" xsi:type="string" translate="true">Apply Rules</item>
-                <item name="class" xsi:type="string">primary</item>
-                <item name="url" xsi:type="string">*/*/apply</item>
-            </item>
+            <item name="reinder" xsi:type="string">Magefan\AutoRelatedProduct\Block\Adminhtml\Rule\ApplyRulesButton</item>
             <item name="new" xsi:type="array">
                 <item name="name" xsi:type="string">add</item>
                 <item name="label" xsi:type="string" translate="true">Add New Rule</item>

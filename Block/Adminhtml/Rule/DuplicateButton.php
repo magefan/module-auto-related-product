@@ -28,7 +28,14 @@ class DuplicateButton extends GenericButton implements ButtonProviderInterface
             $data = [
                 'label' => __('Duplicate (Plus)'),
                 'class' => 'duplicate',
-                'on_click' => '(typeof versionsManager !== "undefined" && versionsManager._currentPlan == "Basic") ? versionsManager.showAlert("Plus or Extra") : window.location=\'' . $this->getDuplicateUrl() . '\'',
+                /* Duplicate accepts POST only */
+                'on_click' => sprintf(
+                    '(typeof versionsManager !== "undefined" && versionsManager._currentPlan == "Basic")'
+                    . ' ? versionsManager.showAlert("Plus or Extra")'
+                    . " : require(['mage/dataPost'], function (dataPost) { dataPost().postData({action: '%s', "
+                    . "data: {form_key: window.FORM_KEY}}); });",
+                    $this->context->getEscaper()->escapeJs($this->getDuplicateUrl())
+                ),
                 'sort_order' => 40,
             ];
         }

@@ -11,11 +11,12 @@ use Magento\Backend\App\Action\Context;
 use Magefan\AutoRelatedProduct\Model\AutoRelatedProductAction;
 use Magefan\AutoRelatedProduct\Api\RelatedCollectionInterfaceFactory;
 use Magefan\AutoRelatedProduct\Api\ConfigInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 
 /**
  * Class Apply
  */
-class Apply extends \Magento\Backend\App\Action
+class Apply extends \Magento\Backend\App\Action implements HttpPostActionInterface
 {
     /**
      * Authorization level of admin session

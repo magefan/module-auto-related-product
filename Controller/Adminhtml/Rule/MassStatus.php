@@ -13,11 +13,12 @@ use Magento\Framework\Exception\NotFoundException;
 use Magento\Ui\Component\MassAction\Filter;
 use Magefan\AutoRelatedProduct\Api\RelatedCollectionInterfaceFactory as CollectionFactory;
 use Magefan\AutoRelatedProduct\Controller\Adminhtml\Rule;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 
 /**
  * Class MassStatus
  */
-class MassStatus extends Rule
+class MassStatus extends Rule implements HttpPostActionInterface
 {
     /**
      * MassActions filter

@@ -7,8 +7,10 @@ namespace Magefan\AutoRelatedProduct\Controller\Adminhtml\Promo;
 
 use Magento\Rule\Model\Condition\AbstractCondition;
 use Magento\CatalogRule\Controller\Adminhtml\Promo\Catalog as CatalogAction;
+use Magento\Framework\App\Action\HttpGetActionInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 
-class NewConditionHtml extends CatalogAction
+class NewConditionHtml extends CatalogAction implements HttpGetActionInterface, HttpPostActionInterface
 {
     /**
      * Authorization level of a basic admin session

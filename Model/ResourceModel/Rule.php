@@ -234,11 +234,15 @@ class Rule extends AbstractDb implements RelatedResourceModelInterface
             $catalogRule->beforeSave();
 
             if ($catalogRule->getConditionsSerialized() != $object->getConditionsSerialized()) {
-                /* Admin URL contains the secret key, so the "Apply" action can be opened with a GET request */
-                $appyRulesLink = $this->url->getUrl('*/*/apply');
+                /* "Apply" accepts only POST requests: the link sends a POST request with the form key (mage/dataPost) */
+                $postData = json_encode(['action' => $this->url->getUrl('*/*/apply'), 'data' => new \stdClass()]);
 
                 $this->messageManager->addNotice(
-                    __('You have modified conditions for "Products To Display", to apply new conditions <a href="%1" >click here</a>', $appyRulesLink)
+                    __(
+                        'You have modified conditions for "Products To Display", to apply new conditions %1',
+                        '<span data-mage-init=\'{"mage/dataPost": {}}\'><a href="#" data-post="'
+                        . htmlspecialchars((string)$postData, ENT_QUOTES) . '">' . __('click here') . '</a></span>'
+                    )
                 );
             }
 

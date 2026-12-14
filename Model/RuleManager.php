@@ -94,12 +94,16 @@ class RuleManager
     ];
 
     /**
-     * Active rules loaded during the request, grouped by the rule collection SQL
-     * (the SQL contains all filters: store, customer group, dates, etc.)
+     * Active rules loaded during the request, grouped by store and customer group
      *
      * @var array
      */
     private $activeRules = [];
+
+    /**
+     * @var \Magento\Customer\Model\Session
+     */
+    private $customerSession;
 
     /**
      * @param ProductCollectionFactory $productCollectionFactory
@@ -112,6 +116,8 @@ class RuleManager
      * @param \Magefan\AutoRelatedProduct\Model\ActionValidator $ruleValidator
      * @param RuleCollectionFactory $ruleCollectionFactory
      * @param \Magefan\Community\Api\GetCategoryByProductInterface|null $getCategoryByProduct
+     * @param \Magento\CatalogInventory\Api\StockConfigurationInterface|null $stockConfiguration
+     * @param \Magento\Customer\Model\Session|null $customerSession
      */
     public function __construct
     (
@@ -125,7 +131,8 @@ class RuleManager
         ActionValidator $ruleValidator,
         RuleCollectionFactory $ruleCollectionFactory,
         ?\Magefan\Community\Api\GetCategoryByProductInterface $getCategoryByProduct = null,
-        ?\Magento\CatalogInventory\Api\StockConfigurationInterface $stockConfiguration = null
+        ?\Magento\CatalogInventory\Api\StockConfigurationInterface $stockConfiguration = null,
+        ?\Magento\Customer\Model\Session $customerSession = null
     ) {
         $this->productCollectionFactory = $productCollectionFactory;
         $this->catalogConfig = $catalogConfig;
@@ -140,6 +147,8 @@ class RuleManager
             ->get(\Magefan\Community\Api\GetCategoryByProductInterface::class);
         $this->stockConfiguration = $stockConfiguration ?: \Magento\Framework\App\ObjectManager::getInstance()
             ->get(\Magento\CatalogInventory\Api\StockConfigurationInterface::class);
+        $this->customerSession = $customerSession ?: \Magento\Framework\App\ObjectManager::getInstance()
+            ->get(\Magento\Customer\Model\Session\Proxy::class);
     }
 
     /**
@@ -323,17 +332,17 @@ class RuleManager
      */
     private function getActiveRules(): array
     {
-        $rules = $this->ruleCollectionFactory->create()
-            ->addActiveFilter()
-            ->addStoreFilter($this->storeManager->getStore()->getId())
-            ->setOrder('priority', 'ASC')
-            ->setOrder('id', 'ASC');
-
-        /* Render filters (store, customer group, etc. are added as deferred filters) so they are part of the key */
-        $rules->getSelectCountSql();
-        $key = (string)$rules->getSelect();
+        $storeId = (int)$this->storeManager->getStore()->getId();
+        /* Active rules differ only by store and customer group (the customer group filter is added by the Plus module) */
+        $key = $storeId . '_' . (int)$this->customerSession->getCustomerGroupId();
 
         if (!isset($this->activeRules[$key])) {
+            $rules = $this->ruleCollectionFactory->create()
+                ->addActiveFilter()
+                ->addStoreFilter($storeId)
+                ->setOrder('priority', 'ASC')
+                ->setOrder('id', 'ASC');
+
             $this->activeRules[$key] = array_values($rules->getItems());
         }
 

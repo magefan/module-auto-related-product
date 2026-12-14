@@ -97,10 +97,17 @@ define([
                 }
                 $('button[data-index="preview_button"]').show();
                 $('fieldset[data-index="container_categories"]').hide();
-                $('#autorp_rule_formrule_same_as_conditions_fieldset_').hide();
-                $('[data-index="apply_same_as_condition"]').hide();
-                //$('[data-index="where_to_display_product"] [label="Product Attribute"], [data-index="where_to_display_product"] [value="Magento\\\\SalesRule\\\\Model\\\\Rule\\\\Condition\\\\Product\\\\Combine"]').prop( "disabled", true );
-                $('[data-index="display_mode"]').hide();
+
+                /* "Same as" conditions and display modes are applied to the products in the shopping cart */
+                $('[data-index="apply_same_as_condition"]').show();
+
+                if (uiRegistry.get('autorp_rule_form.autorp_rule_form.what_to_display').source.data.apply_same_as_condition) {
+                    $('#autorp_rule_formrule_same_as_conditions_fieldset_').show();
+                } else {
+                    $('#autorp_rule_formrule_same_as_conditions_fieldset_').hide();
+                }
+
+                $('[data-index="display_mode"]').show();
                 return;
             }
 

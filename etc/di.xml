@@ -14,6 +14,11 @@
     <preference for="Magefan\AutoRelatedProduct\Api\RelatedItemsProcessorInterface" type="Magefan\AutoRelatedProduct\Model\RelatedItemsProcessor"/>
     <preference for="Magefan\AutoRelatedProduct\Api\PositionsInterface" type="Magefan\AutoRelatedProduct\Model\Config\Source\Positions"/>
     <preference for="Magefan\AutoRelatedProduct\Api\ConfigInterface" type="Magefan\AutoRelatedProduct\Model\Config"/>
+    <type name="Magefan\AutoRelatedProduct\Model\RuleManager">
+        <arguments>
+            <argument name="customerSession" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
     <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
         <arguments>
             <argument name="collections" xsi:type="array">

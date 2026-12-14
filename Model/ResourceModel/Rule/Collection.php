@@ -87,49 +87,6 @@ class Collection extends AbstractCollection implements RelatedCollectionInterfac
     }
 
     /**
-     * Perform operations after collection load
-     *
-     * @return $this
-     */
-    protected function _afterLoad()
-    {
-      /*  $items = $this->getColumnValues('id');
-        if (count($items)) {
-            $connection = $this->getConnection();
-            $tableName = $this->getTable('magefan_autorp_rule_store');
-            $select = $connection->select()
-                ->from(['cps' => $tableName])
-                ->where('cps.rule_id IN (?)', $items);
-            $result = [];
-            foreach ($connection->fetchAll($select) as $item) {
-                if (!isset($result[$item['rule_id']])) {
-                    $result[$item['rule_id']] = [];
-                }
-                $result[$item['rule_id']][] = $item['store_id'];
-            }
-            if ($result) {
-                foreach ($this as $item) {
-                    $ruleId = $item->getData('id');
-                    if (!isset($result[$ruleId])) {
-                        continue;
-                    }
-                    if ($result[$ruleId] == 0) {
-                        $stores = $this->_storeManager->getStores(false, true);
-                        $storeId = current($stores)->getId();
-                    } else {
-                        $storeId = $result[$item->getData('id')];
-                    }
-                    $item->setData('_first_store_id', $storeId);
-                    $item->setData('store_ids', $result[$ruleId]);
-                }
-            }
-        }
-
-        $this->_previewFlag = false; */
-        return parent::_afterLoad();
-    }
-
-    /**
      * Add store filter to collection
      * @param array|int|\Magento\Store\Model\Store  $store
      * @param boolean $withAdmin

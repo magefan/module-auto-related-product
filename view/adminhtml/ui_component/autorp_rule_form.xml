@@ -409,7 +409,7 @@
                             <![CDATA[
                                 This is an additional condition type that will be combined with the regular conditions. It selects products that have the same attribute value as the current product.
                                 For e.g. can be displayed related products that have the same material, color, price, or category as on the current product page.
-                                Works only on the product page!
+                                Works on the product page and on the shopping cart page. On the cart page products that are the same as at least one product in the cart are displayed (or, for FALSE conditions, products that differ from all products in the cart).
                             ]]>
                         </description>
                     </tooltip>
@@ -440,7 +440,7 @@
                         <item name="false" xsi:type="number">0</item>
                     </item>
                     <item name="default" xsi:type="number">0</item>
-                    <item name="notice" xsi:type="string" translate="true">Works only for Product and Category pages.</item>
+                    <item name="notice" xsi:type="string" translate="true">Works for Product, Category and Shopping Cart pages. On the cart page products from the categories of the cart products are displayed.</item>
                 </item>
             </argument>
         </field>
@@ -459,7 +459,7 @@
                         <item name="false" xsi:type="number">0</item>
                     </item>
                     <item name="default" xsi:type="number">0</item>
-                    <item name="notice" xsi:type="string" translate="true">Works only for Product pages.</item>
+                    <item name="notice" xsi:type="string" translate="true">Works for Product and Shopping Cart pages. On the cart page the price is compared with the cheapest product in the cart.</item>
                 </item>
             </argument>
         </field>
@@ -478,7 +478,7 @@
                         <item name="false" xsi:type="number">0</item>
                     </item>
                     <item name="default" xsi:type="number">0</item>
-                    <item name="notice" xsi:type="string" translate="true">Works only for Product pages.</item>
+                    <item name="notice" xsi:type="string" translate="true">Works for Product and Shopping Cart pages. On the cart page the price is compared with the most expensive product in the cart.</item>
                 </item>
             </argument>
         </field>
@@ -497,7 +497,7 @@
                         <item name="false" xsi:type="number">0</item>
                     </item>
                     <item name="default" xsi:type="number">0</item>
-                    <item name="notice" xsi:type="string" translate="true">Works only for Product pages.</item>
+                    <item name="notice" xsi:type="string" translate="true">Works for Product and Shopping Cart pages. On the cart page all products in the cart are taken into account.</item>
                 </item>
             </argument>
         </field>
@@ -516,7 +516,7 @@
                         <item name="false" xsi:type="number">0</item>
                     </item>
                     <item name="default" xsi:type="number">0</item>
-                    <item name="notice" xsi:type="string" translate="true">Works only for Product pages.</item>
+                    <item name="notice" xsi:type="string" translate="true">Works for Product and Shopping Cart pages. On the cart page all products in the cart are taken into account.</item>
                 </item>
             </argument>
         </field>

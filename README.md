@@ -46,13 +46,13 @@ Magefan Magento 2 Auto Related Products extension offers a smarter way to manage
 * Show “Who Viewed This Item Also Viewed” and “Who Bought This Also Bought” products
 
 ## Magento Auto Related Products Pricing
-Magento 2 Automatic Related Products Extension is available in multiple plans designed for stores with different management and automation needs. Each plan includes dynamic rule-based product recommendations, and flexible display conditions. 
+Magento 2 Automatic Related Products Extension is available in multiple plans designed for stores with different management and automation needs. Each plan includes dynamic rule-based product recommendations and flexible display conditions. 
 
 Choose the plan that fits your store size and recommendation strategy to improve product discovery and drive more sales automatically.
   
 <a href="https://magefan.com/magento-2-automatic-related-products/pricing">
           <img
-            src="https://cm.magefan.com/wysiwyg/products/auto-related-products-pricing-plans.png"
+            src="https://cm.magefan.com/wysiwyg/products/auto-related-products-basic-and-extra-plans.png"
             alt="Pricing for Magento 2 Automatic Related Products Extension" />
         </a>
   

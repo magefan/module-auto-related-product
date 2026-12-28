@@ -9,6 +9,7 @@ namespace Magefan\AutoRelatedProduct\Model;
 
 use Magefan\AutoRelatedProduct\Api\RelatedCollectionInterfaceFactory as RuleCollectionFactory;
 use Magefan\Community\Model\Magento\Rule\Model\Condition\Sql\Builder;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\CatalogRule\Model\RuleFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magefan\Community\Model\Magento\Product\CollectionOptimizedForSqlValidatorFactory as CollectionFactory;
@@ -285,12 +286,51 @@ class AutoRelatedProductAction
             }
         }
 
-        $this->productIds = array_merge(
-            $this->productIds,
-            $this->getParentProductIds->execute($this->productIds)
-        );
+        if ($this->productIds) {
+            $this->productIds = array_merge(
+                $this->productIds,
+                $this->getParentIdsOfHiddenProducts($this->productIds, $storeIds)
+            );
+        }
 
         return array_unique($this->productIds);
+    }
+
+    /**
+     * Get parent ids of the products that are not visible individually, e.g. variants of configurable products.
+     * Visible products are displayed themselves, and bundles are not a replacement for their items,
+     * so parents are not added in these cases.
+     *
+     * @param array $productIds
+     * @param array $storeIds
+     * @return array
+     */
+    private function getParentIdsOfHiddenProducts(array $productIds, array $storeIds): array
+    {
+        $hiddenIds = [];
+
+        foreach ($storeIds as $storeId) {
+            $hiddenCollection = $this->productCollectionFactory->create()
+                ->setStoreId($storeId)
+                ->addAttributeToFilter('entity_id', ['in' => $productIds])
+                ->addAttributeToFilter('visibility', Visibility::VISIBILITY_NOT_VISIBLE);
+
+            foreach ($hiddenCollection->getAllIds() as $hiddenId) {
+                $hiddenIds[(int)$hiddenId] = (int)$hiddenId;
+            }
+        }
+
+        $parentIds = $hiddenIds ? $this->getParentProductIds->execute(array_values($hiddenIds)) : [];
+
+        if (!$parentIds) {
+            return [];
+        }
+
+        $parentCollection = $this->productCollectionFactory->create()
+            ->addAttributeToFilter('entity_id', ['in' => $parentIds])
+            ->addAttributeToFilter('type_id', ['neq' => 'bundle']);
+
+        return array_map('intval', $parentCollection->getAllIds());
     }
 
     /**

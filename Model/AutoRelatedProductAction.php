@@ -271,9 +271,8 @@ class AutoRelatedProductAction
 
                 $productCollection = $this->productCollectionFactory->create();
 
-                if ($storeId) {
-                    $productCollection->setStoreId($storeId);
-                }
+                /* Set store 0 explicitly, otherwise the collection uses the current store */
+                $productCollection->setStoreId($storeId);
 
                 $conditions = $rule->getConditions();
 

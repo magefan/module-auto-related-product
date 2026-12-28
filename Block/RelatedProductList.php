@@ -39,13 +39,6 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
      */
     protected $_hTemplate = 'Magento_Catalog::product/slider/product-slider-container.phtml';
 
-    /**
-     * Template with "Add to Cart" buttons, used outside the product page
-     *
-     * @var string
-     */
-    private $addToCartTemplate = 'Magefan_AutoRelatedProduct::product/list/related_product_items.phtml';
-
     protected $rule = null;
 
     protected $ruleValidator;
@@ -106,26 +99,7 @@ class RelatedProductList extends AbstractProduct implements IdentityInterface
             return $this->_hTemplate;
         }
 
-        $template = $customTemplate ?: parent::getTemplate();
-
-        if (RelatedTemplate::DEFAULT === $template && $this->isAddToCartTemplateRequired()) {
-            return $this->addToCartTemplate;
-        }
-
-        return $template;
-    }
-
-    /**
-     * Check if the template with "Add to Cart" buttons has to be used instead of the default one.
-     * The default template has only checkboxes, they work together with the product form on the product page.
-     *
-     * @return bool
-     */
-    private function isAddToCartTemplateRequired(): bool
-    {
-        return !$this->getPassedTemplate()
-            && $this->canItemsAddToCart()
-            && 'catalog_product_view' !== $this->getRequest()->getFullActionName();
+        return $customTemplate ?: parent::getTemplate();
     }
 
     /**

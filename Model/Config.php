@@ -27,6 +27,11 @@ class Config implements \Magefan\AutoRelatedProduct\Api\ConfigInterface
     const XML_PATH_EXTENSION_ENABLED = 'autorp/general/enabled';
 
     /**
+     * Rule validation scope config path
+     */
+    public const XML_PATH_RULE_VALIDATION_SCOPE = 'autorp/general/rule_validation_scope';
+
+    /**
      * Config constructor.
      * @param ScopeConfigInterface $scopeConfig
      */
@@ -44,6 +49,16 @@ class Config implements \Magefan\AutoRelatedProduct\Api\ConfigInterface
     public function isEnabled($storeId = null): bool
     {
         return (bool)$this->getConfig(self::XML_PATH_EXTENSION_ENABLED, $storeId);
+    }
+
+    /**
+     * Retrieve scope used to validate rule conditions
+     *
+     * @return int
+     */
+    public function getRuleValidationScope(): int
+    {
+        return (int)$this->scopeConfig->getValue(self::XML_PATH_RULE_VALIDATION_SCOPE);
     }
 
     /**

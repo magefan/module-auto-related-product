@@ -27,6 +27,18 @@
                     <label>Product Key</label>
                     <frontend_model>Magefan\Community\Block\Adminhtml\System\Config\Form\ProductKeyField</frontend_model>
                 </field>
+                <field id="rule_validation_scope" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Rule Validation Scope</label>
+                    <source_model>Magefan\AutoRelatedProduct\Model\Config\Source\RuleValidationScope</source_model>
+                    <comment><![CDATA[
+                        <p>This setting determines how "Products To Display" conditions are validated.</p>
+                        <ul>
+                            <li><b>Global (Default):</b> Conditions are validated against the product's global attributes.</li>
+                            <li><b>Default Store View(s) per Website:</b> Conditions are validated using product data from the default store view of each website the rule is assigned to.</li>
+                            <li><b>Selected Store View(s) per Rule:</b> Conditions are validated using product data from every store view selected in the rule. <b>Warning: This option can be resource-intensive and may impact performance.</b></li>
+                        </ul>
+                    ]]></comment>
+                </field>
             </group>
         </section>
     </system>

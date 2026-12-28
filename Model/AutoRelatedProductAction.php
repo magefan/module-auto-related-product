@@ -17,6 +17,8 @@ use Magefan\Community\Api\GetParentProductIdsInterface;
 use Magefan\Community\Api\GetWebsitesMapInterface;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\Event\ManagerInterface as EventManagerInterface;
+use Magefan\AutoRelatedProduct\Model\Config\Source\RuleValidationScope;
+use Magento\Store\Model\StoreManagerInterface;
 
 class AutoRelatedProductAction
 {
@@ -87,6 +89,16 @@ class AutoRelatedProductAction
     private $eventManager;
 
     /**
+     * @var Config
+     */
+    private $config;
+
+    /**
+     * @var StoreManagerInterface
+     */
+    private $storeManager;
+
+    /**
      * @param ResourceConnection $resourceConnection
      * @param RuleCollectionFactory $ruleCollectionFactory
      * @param RuleRepository $ruleRepository
@@ -97,6 +109,8 @@ class AutoRelatedProductAction
      * @param GetParentProductIdsInterface $getParentProductIds
      * @param GetWebsitesMapInterface $getWebsitesMap
      * @param EventManagerInterface $eventManager
+     * @param Config $config
+     * @param StoreManagerInterface $storeManager
      * @param $validationFilter
      */
     public function __construct(
@@ -110,6 +124,8 @@ class AutoRelatedProductAction
         GetParentProductIdsInterface $getParentProductIds,
         GetWebsitesMapInterface $getWebsitesMap,
         EventManagerInterface $eventManager,
+        Config $config,
+        StoreManagerInterface $storeManager,
         $validationFilter = null
     ) {
         $this->resourceConnection = $resourceConnection;
@@ -126,6 +142,8 @@ class AutoRelatedProductAction
         $this->getWebsitesMap = $getWebsitesMap;
         $this->moduleManager = $moduleManager;
         $this->eventManager = $eventManager;
+        $this->config = $config;
+        $this->storeManager = $storeManager;
 
         if ($this->moduleManager->isEnabled('Magefan_DynamicProductAttributes')) {
             $this->validationFilter =
@@ -239,18 +257,7 @@ class AutoRelatedProductAction
         $conditions = $rule->getConditions();
 
         if (!empty($conditions['conditions'])) {
-            if ($rule->getWebsiteIds()) {
-                $storeIds = [];
-                $websites = $this->getWebsitesMap->execute();
-
-                foreach ($websites as $websiteId => $defaultStoreId) {
-                    if (in_array($websiteId, $rule->getWebsiteIds())) {
-                        $storeIds[] = $defaultStoreId;
-                    }
-                }
-            } else {
-                $storeIds = [0];
-            }
+            $storeIds = $this->getStoreIdsToValidate($rule);
 
             $conditions = $rule->getConditions()->asArray();
 
@@ -291,6 +298,72 @@ class AutoRelatedProductAction
         );
 
         return array_unique($this->productIds);
+    }
+
+    /**
+     * Retrieve ids of the store views whose product data is used to validate the rule
+     *
+     * @param \Magento\CatalogRule\Model\Rule $rule
+     * @return int[]
+     */
+    private function getStoreIdsToValidate($rule): array
+    {
+        $scope = $this->config->getRuleValidationScope();
+
+        if ($scope === RuleValidationScope::SCOPE_DEFAULT_STORE_VIEWS_PER_WEBSITE) {
+            return $this->getDefaultStoreIdsPerWebsite($this->getRuleStoreIds($rule));
+        }
+
+        if ($scope === RuleValidationScope::SCOPE_SELECTED_STORE_VIEWS_PER_RULE) {
+            return $this->getRuleStoreIds($rule);
+        }
+
+        return [0];
+    }
+
+    /**
+     * Retrieve existing store view ids the rule is assigned to, "All Store Views" is expanded to all of them
+     *
+     * @param \Magento\CatalogRule\Model\Rule $rule
+     * @return int[]
+     */
+    private function getRuleStoreIds($rule): array
+    {
+        $allStoreIds = array_map('intval', array_keys($this->storeManager->getStores()));
+
+        /* Rule collection returns store ids as a comma-separated string, admin form as an array */
+        $storeIds = $rule->getData('store_ids');
+        if (!is_array($storeIds)) {
+            $storeIds = array_filter(explode(',', (string)$storeIds), 'strlen');
+        }
+        $storeIds = array_map('intval', $storeIds);
+
+        if (!$storeIds || in_array(0, $storeIds, true)) {
+            return $allStoreIds;
+        }
+
+        return array_values(array_intersect($allStoreIds, $storeIds));
+    }
+
+    /**
+     * Retrieve default store view ids of the websites the store views belong to
+     *
+     * @param int[] $storeIds
+     * @return int[]
+     */
+    private function getDefaultStoreIdsPerWebsite(array $storeIds): array
+    {
+        $defaultStoreIds = [];
+        $websitesMap = $this->getWebsitesMap->execute();
+
+        foreach ($storeIds as $storeId) {
+            $websiteId = $this->storeManager->getStore($storeId)->getWebsiteId();
+            if (isset($websitesMap[$websiteId])) {
+                $defaultStoreIds[$websiteId] = (int)$websitesMap[$websiteId];
+            }
+        }
+
+        return array_values($defaultStoreIds);
     }
 
     /**

@@ -44,6 +44,9 @@ Magefan Magento 2 Auto Related Products extension offers a smarter way to manage
 * Use dynamic product attributes to create rules
 * Display multiple blocks on the same page
 * Show “Who Viewed This Item Also Viewed” and “Who Bought This Also Bought” products
+* See impressions, clicks, CTR, orders, and revenue of each block in the Analytics report (Plus and Extra plans)
+
+![Analytics report of Magento 2 Automatic Related Products](view/adminhtml/web/images/analytics.png)
 
 ## Magento Auto Related Products Pricing
 Magento 2 Automatic Related Products Extension is available in multiple plans designed for stores with different management and automation needs. Each plan includes dynamic rule-based product recommendations and flexible display conditions. 

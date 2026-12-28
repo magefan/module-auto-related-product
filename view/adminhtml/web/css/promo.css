@@ -1,0 +1,7 @@
+/**
+ * Copyright © Magefan (support@magefan.com). All rights reserved.
+ * Please visit Magefan.com for license details (https://magefan.com/end-user-license-agreement).
+ */
+.mfarp-promo-screenshot {margin: 0 auto 40px; max-width: 1100px; text-align: center;}
+.mfarp-promo-screenshot img {border: 1px solid #e0e0e0; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .07); height: auto; max-width: 100%;}
+.mfarp-promo-screenshot figcaption {color: #666; font-size: 12px; margin-top: 8px;}

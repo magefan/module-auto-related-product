@@ -12,6 +12,7 @@
             <block name="mf_versions" template="Magefan_AutoRelatedProduct::form/versionsManager.phtml"/>
         </referenceContainer>
         <referenceContainer name="content">
+            <block class="Magento\Backend\Block\Template" name="autorp.rule.analytics.promo" before="-" template="Magefan_AutoRelatedProduct::rule/analytics-promo.phtml"/>
             <uiComponent name="autorp_rule_form"/>
         </referenceContainer>
     </body>

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Magefan (support@magefan.com). All rights reserved.
+ * Please visit Magefan.com for license details (https://magefan.com/end-user-license-agreement).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Magefan_AutoRelatedProduct::css/promo.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="Magefan\Community\Block\Adminhtml\Promo" name="mf.autorp.promo.analytics">
+                <arguments>
+                    <argument name="plan" xsi:type="string">plus</argument>
+                    <argument name="badge" xsi:type="string" translate="true">Plus Plan Feature</argument>
+                    <argument name="title" xsi:type="string" translate="true">Analytics of Related Products Blocks</argument>
+                    <argument name="description" xsi:type="string" translate="true">See how much revenue each block brings, find the blocks that do not work and improve them.</argument>
+                    <argument name="features" xsi:type="array">
+                        <item name="f0" xsi:type="string" translate="true">Impressions, clicks, CTR, orders and revenue of each block</item>
+                        <item name="f1" xsi:type="string" translate="true">Revenue only from products bought after a click in the block</item>
+                        <item name="f2" xsi:type="string" translate="true">Comparison of up to 6 blocks on one chart</item>
+                        <item name="f3" xsi:type="string" translate="true">Changes compared to the previous period, filter by store view</item>
+                        <item name="f4" xsi:type="string" translate="true">Results for the last 30 days in the rules grid and the rule form</item>
+                    </argument>
+                    <argument name="section" xsi:type="string">autorp</argument>
+                    <argument name="module_name" xsi:type="string">Magefan_AutoRelatedProduct</argument>
+                    <argument name="utm_campaign" xsi:type="string">auto-related-product</argument>
+                    <argument name="button_label" xsi:type="string" translate="true">Upgrade to Plus or Extra</argument>
+                </arguments>
+            </block>
+            <block class="Magento\Backend\Block\Template" name="mf.autorp.promo.analytics.screenshot" after="mf.autorp.promo.analytics" template="Magefan_AutoRelatedProduct::promo/analytics-screenshot.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

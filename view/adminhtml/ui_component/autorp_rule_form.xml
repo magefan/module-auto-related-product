@@ -655,7 +655,15 @@
                                 </action>
                             </actions>
                         </rule>
-
+                        <rule name="4">
+                            <value>Magefan_AutoRelatedProduct::product/list/related_product_items.phtml</value>
+                            <actions>
+                                <action name="0">
+                                    <target>autorp_rule_form.autorp_rule_form.display_settings.custom_template</target>
+                                    <callback>hide</callback>
+                                </action>
+                            </actions>
+                        </rule>
                     </rules>
                     <enabled>true</enabled>
                 </switcherConfig>

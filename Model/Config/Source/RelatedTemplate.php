@@ -16,6 +16,13 @@ class RelatedTemplate implements \Magento\Framework\Option\ArrayInterface
     const DEFAULT = 'Magento_Catalog::product/list/items.phtml';
 
     /**
+     * Template with "Add to Cart" buttons, can be used on any page
+     *
+     * @const string
+     */
+    const ADD_TO_CART = 'Magefan_AutoRelatedProduct::product/list/related_product_items.phtml';
+
+    /**
      * @const string
      */
     const COMPARE = 'Magefan_AutoRelatedProductExtra::product/list/compare.phtml';
@@ -29,6 +36,7 @@ class RelatedTemplate implements \Magento\Framework\Option\ArrayInterface
 
     const DEFAULT_TEMPLATES = [
         self::DEFAULT,
+        self::ADD_TO_CART,
         self::COMPARE,
         self::FBT
     ];
@@ -42,6 +50,7 @@ class RelatedTemplate implements \Magento\Framework\Option\ArrayInterface
     {
         return  [
             ['value' => self::DEFAULT, 'label' => __('Default Related Template')],
+            ['value' => self::ADD_TO_CART, 'label' => __('Template With Add To Cart Button (Plus)')],
             ['value' => self::COMPARE, 'label' => __('Compare Template (Extra)')],
             ['value' => self::FBT, 'label' => __('Frequently Bought Together Template (Extra)')],
             ['value' => self::CUSTOM, 'label' => __(' - Set Custom Template (Plus) - ')],

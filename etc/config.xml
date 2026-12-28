@@ -10,6 +10,7 @@
         <autorp>
             <general>
                 <enabled>0</enabled>
+                <rule_validation_scope>0</rule_validation_scope>
                 <mfmodule>AutoRelatedProduct</mfmodule>
                 <mftype>1</mftype>
             </general>

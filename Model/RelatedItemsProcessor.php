@@ -112,6 +112,7 @@ class RelatedItemsProcessor implements RelatedItemsProcessorInterface
             )->setData('rule', $rule)->getItems();
 
             $resultIds = [];
+            $ruleItems = [];
 
             foreach ($result as $r) {
                 $resultIds[] = $r->getId();
@@ -132,14 +133,34 @@ class RelatedItemsProcessor implements RelatedItemsProcessorInterface
                     $result[] = $product;
                 }
 
+                $ruleItems[] = $product;
+
                 $resultCount++;
             }
+
+            $this->setRuleItems($subject, (int)$rule->getId(), $ruleItems);
         } elseif ($rule->getMergeType() == MergeType::INSTEAD) {
             $result = $subject->getLayout()->createBlock(
                 \Magefan\AutoRelatedProduct\Block\RelatedProductList::class
             )->setData('rule', $rule)->getItems();
+
+            $this->setRuleItems($subject, (int)$rule->getId(), $result);
         }
 
         return $result;
+    }
+
+    /**
+     * Remember the rule and its products, so the products of the rule can be distinguished in the native block
+     *
+     * @param AbstractBlock $subject
+     * @param int $ruleId
+     * @param iterable $items
+     * @return void
+     */
+    private function setRuleItems(AbstractBlock $subject, int $ruleId, $items): void
+    {
+        $subject->setData('mfautorp_rule_id', $ruleId);
+        $subject->setData('mfautorp_rule_items', $items);
     }
 }

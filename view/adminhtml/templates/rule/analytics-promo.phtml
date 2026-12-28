@@ -1,0 +1,25 @@
+<?php
+/**
+ * Copyright © Magefan (support@magefan.com). All rights reserved.
+ * Please visit Magefan.com for license details (https://magefan.com/end-user-license-agreement).
+ */
+
+/**
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+if (!isset($escaper)) {
+    /* Compatibility fix for old Magento versions */
+    $escaper = $block;
+}
+
+if (!$block->getRequest()->getParam('id')) {
+    return;
+}
+?>
+<p>
+    <?= $escaper->escapeHtml(__('Last %1 days:', 30)) ?>
+    <strong>&ndash; <?= $escaper->escapeHtml(__('revenue')) ?> &middot; &ndash; <?= $escaper->escapeHtml(__('orders')) ?> &middot; &ndash; <?= $escaper->escapeHtml(__('CTR')) ?></strong>
+    <a href="<?= $escaper->escapeUrl($block->getUrl('mfcommunity/promo/index', ['page' => 'autorp_promo_analytics'])) ?>" target="_blank"><?= $escaper->escapeHtml(__('View Analytics (Plus)')) ?></a>
+</p>

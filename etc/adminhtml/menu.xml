@@ -9,6 +9,8 @@
     <menu>
         <add id="Magefan_AutoRelatedProduct::elements" title="Automatic Related Products" module="Magefan_AutoRelatedProduct" parent="Magento_Backend::marketing" sortOrder="10"  resource="Magefan_AutoRelatedProduct::elements"/>
         <add id="Magefan_AutoRelatedProduct::rule" title="Rules" module="Magefan_AutoRelatedProduct" parent="Magefan_AutoRelatedProduct::elements" sortOrder="10" action="autorp/rule/" resource="Magefan_AutoRelatedProduct::rule"/>
+        <!-- Plus -->
+        <add id="Magefan_AutoRelatedProduct::promo_analytics" title="Analytics" translate="title" module="Magefan_AutoRelatedProduct" parent="Magefan_AutoRelatedProduct::elements" sortOrder="15" action="mfcommunity/promo/index/page/autorp_promo_analytics" resource="Magefan_AutoRelatedProduct::elements"/>
         <add id="Magefan_AutoRelatedProduct::config" title="Configuration" module="Magefan_AutoRelatedProduct" parent="Magefan_AutoRelatedProduct::elements" sortOrder="20" action="adminhtml/system_config/edit/section/autorp" resource="Magefan_AutoRelatedProduct::config"/>
     </menu>
 </config>

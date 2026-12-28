@@ -1,0 +1,22 @@
+<?php
+/**
+ * Copyright © Magefan (support@magefan.com). All rights reserved.
+ * Please visit Magefan.com for license details (https://magefan.com/end-user-license-agreement).
+ */
+
+/**
+ * @var \Magento\Backend\Block\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+
+if (!isset($escaper)) {
+    /* Compatibility fix for old Magento versions */
+    $escaper = $block;
+}
+?>
+<figure class="mfarp-promo-screenshot">
+    <img src="<?= $escaper->escapeUrl($block->getViewFileUrl('Magefan_AutoRelatedProduct::images/analytics.png')) ?>"
+         width="1369" height="1029" loading="lazy"
+         alt="<?= $escaper->escapeHtmlAttr(__('Report with revenue, orders, clicks, CTR and impressions of blocks')) ?>"/>
+    <figcaption><?= $escaper->escapeHtml(__('Example of the report with sample data')) ?></figcaption>
+</figure>

@@ -9,6 +9,7 @@ namespace Magefan\AutoRelatedProduct\Model;
 
 use Magefan\AutoRelatedProduct\Api\RelatedCollectionInterfaceFactory as RuleCollectionFactory;
 use Magefan\Community\Model\Magento\Rule\Model\Condition\Sql\Builder;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\CatalogRule\Model\RuleFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magefan\Community\Model\Magento\Product\CollectionOptimizedForSqlValidatorFactory as CollectionFactory;
@@ -285,12 +286,63 @@ class AutoRelatedProductAction
             }
         }
 
-        $this->productIds = array_merge(
-            $this->productIds,
-            $this->getParentProductIds->execute($this->productIds)
-        );
+        if ($this->productIds) {
+            $parentIds = $this->getParentProductIds->execute(
+                $this->getHiddenProductIds($this->productIds, $storeIds)
+            );
+
+            $this->productIds = array_merge(
+                $this->productIds,
+                $this->excludeBundles($parentIds)
+            );
+        }
 
         return array_unique($this->productIds);
+    }
+
+    /**
+     * Get ids of the products that are not visible individually, e.g. variants of configurable products.
+     * Only these products have to be replaced with their parents, visible products are displayed themselves.
+     *
+     * @param array $productIds
+     * @param array $storeIds
+     * @return array
+     */
+    private function getHiddenProductIds(array $productIds, array $storeIds): array
+    {
+        $hiddenIds = [];
+
+        foreach ($storeIds as $storeId) {
+            $collection = $this->productCollectionFactory->create()
+                ->setStoreId($storeId)
+                ->addAttributeToFilter('entity_id', ['in' => $productIds])
+                ->addAttributeToFilter('visibility', Visibility::VISIBILITY_NOT_VISIBLE);
+
+            foreach ($collection->getAllIds() as $hiddenId) {
+                $hiddenIds[(int)$hiddenId] = (int)$hiddenId;
+            }
+        }
+
+        return array_values($hiddenIds);
+    }
+
+    /**
+     * Exclude bundles, as they are not a replacement for their items
+     *
+     * @param array $productIds
+     * @return array
+     */
+    private function excludeBundles(array $productIds): array
+    {
+        if (!$productIds) {
+            return [];
+        }
+
+        $collection = $this->productCollectionFactory->create()
+            ->addAttributeToFilter('entity_id', ['in' => $productIds])
+            ->addAttributeToFilter('type_id', ['neq' => 'bundle']);
+
+        return array_map('intval', $collection->getAllIds());
     }
 
     /**

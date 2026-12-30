@@ -18,8 +18,19 @@ if (!$block->getRequest()->getParam('id')) {
     return;
 }
 ?>
-<p>
-    <?= $escaper->escapeHtml(__('Last %1 days:', 30)) ?>
-    <strong>&ndash; <?= $escaper->escapeHtml(__('revenue')) ?> &middot; &ndash; <?= $escaper->escapeHtml(__('orders')) ?> &middot; &ndash; <?= $escaper->escapeHtml(__('CTR')) ?></strong>
-    <a href="<?= $escaper->escapeUrl($block->getUrl('mfcommunity/promo/index', ['page' => 'autorp_promo_analytics'])) ?>" target="_blank"><?= $escaper->escapeHtml(__('View Analytics (Plus)')) ?></a>
-</p>
+<section class="mfarp-promo-summary">
+    <div class="mfarp-promo-summary-text">
+        <span class="mfarp-promo-summary-title"><?= $escaper->escapeHtml(__('Analytics (%1 days)', 30)) ?> <em><?= $escaper->escapeHtml(__('Plus')) ?></em></span>
+        <strong><?= $escaper->escapeHtml(__('How much revenue does this block bring?')) ?></strong>
+        <span><?= $escaper->escapeHtml(__('See orders, clicks and CTR by days and find the best blocks.')) ?></span>
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getUrl('mfcommunity/promo/index', ['page' => 'autorp_promo_analytics'])) ?>" target="_blank"><?= $escaper->escapeHtml(__('View Analytics')) ?></a>
+    </div>
+    <div class="mfarp-promo-summary-chart">
+        <svg viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true">
+            <path class="_grid" d="M0 119H900M0 80H900M0 41H900M0 2H900"/>
+            <path class="_area" d="M0 82.3L31 67.6L62.1 74.9L93.1 63.4L124.1 69.7L155.2 55L186.2 60.2L217.2 65.5L248.3 51.8L279.3 57.1L310.3 42.4L341.4 50.8L372.4 56L403.4 44.5L434.5 48.7L465.5 36.1L496.6 43.5L527.6 52.9L558.6 39.2L589.7 31.9L620.7 41.3L651.7 46.6L682.8 34L713.8 25.6L744.8 35L775.9 29.8L806.9 38.2L837.9 23.5L869 28.8L900 17.2L900 119L0 119Z"/>
+            <path class="_line" d="M0 82.3L31 67.6L62.1 74.9L93.1 63.4L124.1 69.7L155.2 55L186.2 60.2L217.2 65.5L248.3 51.8L279.3 57.1L310.3 42.4L341.4 50.8L372.4 56L403.4 44.5L434.5 48.7L465.5 36.1L496.6 43.5L527.6 52.9L558.6 39.2L589.7 31.9L620.7 41.3L651.7 46.6L682.8 34L713.8 25.6L744.8 35L775.9 29.8L806.9 38.2L837.9 23.5L869 28.8L900 17.2"/>
+        </svg>
+        <span><?= $escaper->escapeHtml(__('Sample data')) ?></span>
+    </div>
+</section>

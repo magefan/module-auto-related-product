@@ -5,3 +5,22 @@
 .mfarp-promo-screenshot {margin: 0 auto 40px; max-width: 1100px; text-align: center;}
 .mfarp-promo-screenshot img {border: 1px solid #e0e0e0; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .07); height: auto; max-width: 100%;}
 .mfarp-promo-screenshot figcaption {color: #666; font-size: 12px; margin-top: 8px;}
+
+/* Above the form of the rule, the same look as results in Plus */
+.mfarp-promo-summary {align-items: center; background: #f3f6fd; border-radius: 8px; box-sizing: border-box; display: flex; gap: 40px; margin-bottom: 30px; padding: 20px;}
+.mfarp-promo-summary-text {flex: 0 0 390px; font-size: 13px; line-height: 1.4;}
+.mfarp-promo-summary-text > span {color: #666; display: block;}
+.mfarp-promo-summary-text em {background: #fdeee2; border-radius: 10px; color: #b84300; font-size: 11px; font-style: normal; font-weight: 600; margin-left: 4px; padding: 2px 8px;}
+.mfarp-promo-summary-text strong {display: block; font-size: 18px; font-weight: 600; line-height: 1.3; margin: 6px 0 4px;}
+.mfarp-promo-summary-text .action-secondary {display: inline-block; margin-top: 12px; text-decoration: none;}
+.mfarp-promo-summary-chart {flex: 1; min-width: 0; position: relative;}
+.mfarp-promo-summary-chart svg {display: block; height: 130px; opacity: .45; width: 100%;}
+.mfarp-promo-summary-chart path {fill: none; vector-effect: non-scaling-stroke;}
+.mfarp-promo-summary-chart ._grid {stroke: #d5dae3;}
+.mfarp-promo-summary-chart ._area {fill: #c5daf3;}
+.mfarp-promo-summary-chart ._line {stroke: #1f78d8; stroke-width: 2;}
+.mfarp-promo-summary-chart span {background: #fff; border-radius: 10px; color: #666; font-size: 11px; padding: 2px 8px; position: absolute; right: 0; top: 0;}
+@media (max-width: 1023px) {
+    .mfarp-promo-summary {align-items: stretch; flex-direction: column; gap: 16px;}
+    .mfarp-promo-summary-text {flex: none;}
+}
